@@ -16,12 +16,25 @@ const DashboardPage = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ text }),
-      }).then((res) => res.json());
+      })
+        .then((res) => {
+          console.log("Response status:", res.status);
+          return res.json();
+        })
+        .then((data) => {
+          console.log("Response data:", data);
+          return data;
+        });
     },
-    onSuccess: (id) => {
+    onSuccess: (data) => {
+      console.log("Success with data:", data);
       // Invalidate and refetch
       queryClient.invalidateQueries({ queryKey: ["userChats"] });
-      navigate(`/dashboard/chats/${id}`);
+      const chatId = data._id;
+      navigate(`/dashboard/chats/${chatId}`);
+    },
+    onError: (error) => {
+      console.error("Error in mutation:", error);
     },
   });
 

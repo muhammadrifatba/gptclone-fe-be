@@ -13,9 +13,11 @@
   "description": "",
   "dependencies": {
     "@clerk/clerk-sdk-node": "^5.0.16",
+    "@google/generative-ai": "^0.24.1",
     "cors": "^2.8.5",
     "express": "^4.19.2",
     "imagekit": "^5.0.1",
+    "mongodb": "^6.20.0",
     "mongoose": "^8.5.1",
     "nodemon": "^3.1.4",
     "path": "^0.12.7",

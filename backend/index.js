@@ -7,6 +7,7 @@ import mongoose from "mongoose";
 import Chat from "./models/chat.js";
 import UserChats from "./models/userChats.js";
 import { ClerkExpressRequireAuth } from "@clerk/clerk-sdk-node";
+import generateResponse from "./services/geminiServices.js";
 
 const port = process.env.PORT || 3000;
 const app = express();
@@ -43,6 +44,58 @@ app.get("/api/upload", (req, res) => {
   res.send(result);
 });
 
+// Add this new route before your existing routes
+app.post("/api/generate", ClerkExpressRequireAuth(), async (req, res) => {
+  const userId = req.auth.userId;
+  const { chatId, message, imageData } = req.body;
+
+  try {
+    // Get the existing chat history
+    const chat = await Chat.findOne({ _id: chatId, userId });
+    
+    if (!chat) {
+      return res.status(404).send("Chat not found");
+    }
+
+    // Generate a response from Gemini
+    const aiResponse = await generateResponse(
+      chat.history,
+      message,
+      imageData || null
+    );
+
+    // Update the chat with the user message and AI response
+    const newItems = [
+      { 
+        role: "user", 
+        parts: [{ text: message }],
+        ...(imageData && { img: imageData.filePath })
+      },
+      { role: "model", parts: [{ text: aiResponse }] },
+    ];
+
+    await Chat.updateOne(
+      { _id: chatId, userId },
+      {
+        $push: {
+          history: {
+            $each: newItems,
+          },
+        },
+      }
+    );
+
+    // Return the AI response to the client
+    res.status(200).json({ 
+      success: true, 
+      response: aiResponse 
+    });
+  } catch (err) {
+    console.error("Error generating response:", err);
+    res.status(500).send("Error generating AI response");
+  }
+});
+
 app.post("/api/chats", ClerkExpressRequireAuth(), async (req, res) => {
   const userId = req.auth.userId;
   const { text } = req.body;
@@ -72,6 +125,8 @@ app.post("/api/chats", ClerkExpressRequireAuth(), async (req, res) => {
       });
 
       await newUserChats.save();
+      // Add missing response here
+      res.status(201).json({ _id: savedChat._id });
     } else {
       // IF EXISTS, PUSH THE CHAT TO THE EXISTING ARRAY
       await UserChats.updateOne(
@@ -86,7 +141,7 @@ app.post("/api/chats", ClerkExpressRequireAuth(), async (req, res) => {
         }
       );
 
-      res.status(201).send(newChat._id);
+      res.status(201).json({ _id: savedChat._id });
     }
   } catch (err) {
     console.log(err);
@@ -99,8 +154,14 @@ app.get("/api/userchats", ClerkExpressRequireAuth(), async (req, res) => {
 
   try {
     const userChats = await UserChats.find({ userId });
-
-    res.status(200).send(userChats[0].chats);
+    
+    // Check if userChats exists and has items
+    if (userChats.length > 0) {
+      res.status(200).send(userChats[0].chats);
+    } else {
+      // Return empty array if no chats exist
+      res.status(200).send([]);
+    }
   } catch (err) {
     console.log(err);
     res.status(500).send("Error fetching userchats!");
