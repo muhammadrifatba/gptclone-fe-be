@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "react-router-dom";
 import Markdown from "react-markdown";
 import { IKImage } from "imagekitio-react";
@@ -7,6 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
+import { useEffect } from "react";
 
 interface ChatHistory {
   role: string;
@@ -22,8 +23,9 @@ interface ChatData {
 const ChatPage = () => {
   const path = useLocation().pathname;
   const chatId = path.split("/").pop();
+  const queryClient = useQueryClient();
 
-  const { isPending, error, data } = useQuery<ChatData>({
+  const { isPending, error, data, refetch } = useQuery<ChatData>({
     queryKey: ["chat", chatId],
     queryFn: () =>
       fetch(`${import.meta.env.VITE_API_URL}/api/chats/${chatId}`, {
@@ -33,7 +35,7 @@ const ChatPage = () => {
 
   return (
     <div className="flex h-full flex-col items-center relative bg-white">
-      <div className="flex justify-center w-full h-full bg-white">
+      <div className="flex justify-center w-full h-full bg-white overflow-y-scroll">
         <div className="w-1/2 flex flex-col gap-5 py-6">
           {isPending ? (
             <div className="flex items-center justify-center py-10">
@@ -78,7 +80,11 @@ const ChatPage = () => {
               </div>
             ))
           )}
-          {data && <NewPrompt data={data} />}
+          {data && (
+            <div className="sticky bottom-2 w-full pt-2 ">
+              <NewPrompt data={data} />
+            </div>
+          )}
         </div>
       </div>
     </div>

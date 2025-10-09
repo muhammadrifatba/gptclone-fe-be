@@ -1,4 +1,5 @@
 import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold } from "@google/generative-ai";
+import fetch from 'node-fetch'; // You'll need to install this: npm install node-fetch
 
 const safetySetting = [
   {
@@ -18,6 +19,35 @@ const model = genAI.getGenerativeModel({
   safetySetting,
 });
 
+// Helper function to fetch an image and convert it to base64
+async function getImageData(imageUrl) {
+  try {
+    const response = await fetch(imageUrl);
+    if (!response.ok) {
+      throw new Error(`Failed to fetch image: ${response.statusText}`);
+    }
+    
+    const arrayBuffer = await response.arrayBuffer();
+    const base64 = Buffer.from(arrayBuffer).toString('base64');
+    
+    // Determine MIME type based on file extension
+    let mimeType = "image/jpeg"; // Default
+    if (imageUrl.endsWith(".png")) {
+      mimeType = "image/png";
+    } else if (imageUrl.endsWith(".gif")) {
+      mimeType = "image/gif";
+    }
+    
+    return {
+      mimeType,
+      data: base64
+    };
+  } catch (error) {
+    console.error("Error fetching image:", error);
+    throw error;
+  }
+}
+
 /**
  * Sends a message to the Gemini model
  * @param {Array} history - Conversation history in Gemini format
@@ -34,21 +64,39 @@ export const generateResponse = async (history, message, imageData = null) => {
         parts: parts.map(part => ({ text: part.text || "" }))
       })),
       generationConfig: {
-        // temperature: 0.9,
-        // topK: 32,
-        // topP: 0.95,
         maxOutputTokens: 8192,
       },
     });
 
-    // Send the message, with image if provided
-    const content = imageData ? [imageData, message] : message;
+    // If there's image data, prepare the content properly
+    let content;
+    
+    if (imageData && imageData.url) {
+      // Fetch and prepare the image
+      const fullImageUrl = imageData.url;
+      const image = await getImageData(fullImageUrl);
+      
+      // Format content for Gemini API with both image and text
+      content = [
+        {
+          inlineData: {
+            mimeType: image.mimeType,
+            data: image.data
+          }
+        },
+        { text: message }
+      ];
+    } else {
+      content = [{ text: message }];
+    }
+
+    // Send the message
     const result = await chat.sendMessage(content);
     
     return result.response.text();
   } catch (error) {
     console.error("Gemini API error:", error);
-    throw new Error("Failed to generate response from AI model");
+    throw new Error(`Failed to generate response from AI model: ${error.message}`);
   }
 };
 

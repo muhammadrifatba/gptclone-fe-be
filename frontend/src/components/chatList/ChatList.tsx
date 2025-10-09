@@ -20,7 +20,7 @@ const ChatList = () => {
   });
 
   return (
-    <div className="flex h-full flex-col bg-[#f9f9f9] !text-black p-4">
+    <div className="flex h-full flex-col overflow-y-scroll bg-[#f9f9f9] !text-black p-4">
       <span className="mb-2.5 text-xs font-semibold text-muted-foreground">
         DASHBOARD
       </span>
@@ -77,12 +77,8 @@ const ChatList = () => {
       <Separator className="my-5 bg-muted/10" />
 
       <Card className="mt-auto flex items-center gap-2.5 bg-primary/10 p-4">
-        <img src="/logo.png" alt="" className="h-6 w-6" />
         <div className="flex flex-col">
-          <span className="text-xs font-semibold">Upgrade to Lama AI Pro</span>
-          <span className="text-xs text-muted-foreground">
-            Get unlimited access to all features
-          </span>
+          <span className="text-xs font-semibold">OLIGARDAN JAYA JAYA</span>
         </div>
       </Card>
     </div>

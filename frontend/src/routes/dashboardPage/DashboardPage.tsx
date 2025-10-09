@@ -65,8 +65,8 @@ const DashboardPage = () => {
         {/* Logo section */}
         <div className="flex items-center gap-5 opacity-20">
           <img src="/logo.png" alt="Logo" className="h-16 w-16" />
-          <h1 className="bg-gradient-to-r from-[#217bfe] to-[#e55571] bg-clip-text text-6xl font-bold text-transparent">
-            LAMA AI
+          <h1 className="bg-gradient-to-r from-[#2b4c7e] to-[#6f8ab7] bg-clip-text text-7xl font-bold text-transparent lg:text-8xl">
+            OLI GARDAN AI
           </h1>
         </div>
 
@@ -124,7 +124,7 @@ const DashboardPage = () => {
             size="icon"
             className="h-10 w-10 rounded-full bg-muted hover:bg-muted/80"
           >
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 text-black" />
             <span className="sr-only">Send</span>
           </Button>
         </form>

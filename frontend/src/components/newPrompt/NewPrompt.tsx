@@ -70,9 +70,15 @@ const NewPrompt: React.FC<NewPromptProps> = ({ data }) => {
     onSuccess: (responseData) => {
       setAnswer(responseData.response);
       setIsLoading(false);
-      // Invalidate and refetch the chat to get the updated conversation
-      queryClient.invalidateQueries({ queryKey: ["chat", responseData._id] });
+      queryClient.invalidateQueries({ queryKey: ["chat", data._id] });
       formRef.current?.reset();
+
+      setImg({
+        isLoading: false,
+        error: "",
+        dbData: {},
+        aiData: {},
+      });
     },
     onError: (err) => {
       console.error("Error generating response:", err);
@@ -100,7 +106,6 @@ const NewPrompt: React.FC<NewPromptProps> = ({ data }) => {
     });
   };
 
-  // IN PRODUCTION WE DON'T NEED IT
   const hasRun = useRef<boolean>(false);
 
   useEffect(() => {
@@ -117,8 +122,6 @@ const NewPrompt: React.FC<NewPromptProps> = ({ data }) => {
     }
     hasRun.current = true;
   }, [data]);
-
-  console.log("question data:", question);
 
   return (
     <div className="w-full relative">
@@ -142,9 +145,9 @@ const NewPrompt: React.FC<NewPromptProps> = ({ data }) => {
         </div>
       )}
 
-      {question && (
+      {/* {question && (
         <div className="mb-4 rounded-lg bg-muted p-4 ">{question}</div>
-      )}
+      )} */}
 
       {isLoading ? (
         <div className="mb-4 rounded-lg bg-muted p-4 text-muted-foreground flex items-center">
@@ -152,11 +155,7 @@ const NewPrompt: React.FC<NewPromptProps> = ({ data }) => {
           Generating response...
         </div>
       ) : (
-        answer && (
-          <div className="mb-4 rounded-lg bg-muted p-4 prose prose-invert max-w-none">
-            <Markdown>{answer}</Markdown>
-          </div>
-        )
+        <div></div>
       )}
 
       <div className="pb-12" ref={endRef}></div>
@@ -165,7 +164,7 @@ const NewPrompt: React.FC<NewPromptProps> = ({ data }) => {
         onSubmit={handleSubmit}
         ref={formRef}
         className={cn(
-          "sticky bottom-5 flex w-full items-center gap-4 rounded-xl bg-secondary p-2",
+          "flex w-full items-center gap-4 rounded-xl bg-secondary p-2 z-50", // Removed sticky bottom-5
           "focus-within:ring-1 focus-within:ring-ring"
         )}
       >
@@ -176,20 +175,17 @@ const NewPrompt: React.FC<NewPromptProps> = ({ data }) => {
           name="text"
           placeholder="Ask anything..."
           disabled={isLoading}
-          className="flex-1 border-none bg-transparent text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
+          className="flex-1 sticky border-none bg-transparent text-foreground placeholder:text-muted-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
         />
 
         <Button
           type="submit"
           size="icon"
           disabled={isLoading}
-          className="h-10 w-10 rounded-full bg-muted hover:bg-muted/80"
+          className="h-10 w-10 rounded-full bg-muted hover:bg-muted/80 !text-blacl"
         >
-          {isLoading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <ArrowUp className="h-4 w-4" />
-          )}
+          <ArrowUp className="h-4 w-4 text-black" />
+
           <span className="sr-only">Send message</span>
         </Button>
       </form>

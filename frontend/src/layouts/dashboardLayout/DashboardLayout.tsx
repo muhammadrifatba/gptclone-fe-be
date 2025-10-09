@@ -31,7 +31,7 @@ const DashboardLayout = () => {
       <div className="w-64 h-full overflow-hidden">
         <ChatList />
       </div>
-      <div className="flex-1 overflow-auto rounded-md bg-white">
+      <div className="flex-1  rounded-md bg-white">
         <Outlet />
       </div>
     </div>

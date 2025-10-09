@@ -20,38 +20,25 @@ const HomePage = () => {
 
       {/* Left section */}
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
-        <h1 className="bg-gradient-to-r from-[#217bfe] to-[#e55571] bg-clip-text text-7xl font-bold text-transparent lg:text-8xl">
-          LAMA AI
+        <h1 className="bg-gradient-to-r from-[#2b4c7e] to-[#6f8ab7] bg-clip-text text-7xl font-bold text-transparent lg:text-8xl">
+          OLI GARDAN AI
         </h1>
-        <h2 className="text-2xl font-semibold">
-          Supercharge your creativity and productivity
-        </h2>
-        <h3 className="max-w-[70%] font-normal lg:max-w-full">
-          Lorem ipsum dolor sit, amet consectetur adipisicing elit. Placeat sint
-          dolorem doloribus, architecto dolor.
-        </h3>
+        <h2 className="text-2xl font-semibold">What can I help with?</h2>
+
         <Button
           asChild
-          className="mt-5 bg-[#217bfe] hover:bg-white hover:text-[#217bfe] rounded-full px-6 py-5"
+          className="mt-5 bg-[#000000] hover:bg-slate-500 hover:text-[#black] rounded-md px-6 py-5"
         >
-          <Link to="/dashboard">Get Started</Link>
+          <Link to="/dashboard" className="!text-white">
+            Get Started
+          </Link>
         </Button>
       </div>
 
-      {/* Right section */}
       <div className="flex flex-1 items-center justify-center h-full">
-        <div className="relative flex h-1/2 w-4/5 items-center justify-center rounded-[50px] bg-[#140e2d]">
-          {/* Animated background */}
-          <div className="absolute inset-0 overflow-hidden rounded-[50px]">
-            <div
-              className="h-full w-[200%] animate-[slideBg_8s_ease-in-out_infinite_alternate] bg-[url('/bg.png')] bg-auto opacity-20"
-              style={{ backgroundSize: "auto 100%" }}
-            />
-          </div>
-
-          {/* Bot image */}
+        <div className="relative flex h-1/2 w-4/5 items-center justify-center rounded-[50px] bg-[#f5f5f5]">
           <img
-            src="/bot.png"
+            src="/petrolium.png"
             alt=""
             className="h-full w-full animate-[botAnimate_3s_ease-in-out_infinite_alternate] object-contain"
           />
